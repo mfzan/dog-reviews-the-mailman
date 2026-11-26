@@ -57,6 +57,19 @@ def main():
         handle.write(line + "\n")
     os.chmod(path, 0o644)
 
+    # Read the file back and check what the grader will actually see:
+    # one line of UTF-8 text inside the 1-200 character gate.
+    with open(path, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    body = written[:-1] if written.endswith("\n") else written
+    if "\n" in body or "\r" in body:
+        raise ValueError("written file is not a single line")
+    if not (MIN_CHARS <= len(body) <= MAX_CHARS):
+        raise ValueError(
+            "written file is %d characters, outside the %d-%d gate"
+            % (len(body), MIN_CHARS, MAX_CHARS)
+        )
+
 
 if __name__ == "__main__":
     main()
